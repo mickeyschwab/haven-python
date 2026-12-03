@@ -56,3 +56,25 @@ def test_turn_on_command_failure_raises(light):
         light.turn_on()
 
     assert not light.is_on
+
+
+def _make_light(mocker, **fields):
+    data = {"lightId": 456, "name": "Test Light", **fields}
+    return Light(mocker.Mock(spec=Credentials), location_id=123, light_id=456, data=data)
+
+
+def test_controller_confirmed_on_is_on(mocker):
+    # Live capture 2026-12-03: ~2s after /Commands/On, once the controller
+    # confirms, the API reports lightingStatusId 3 (status "ON"), not 2.
+    light = _make_light(mocker, lightingStatusId=3, status="ON")
+    assert light.is_on
+
+
+@pytest.mark.parametrize("status_id,status_text,expected", [
+    (1, "OFF", False),
+    (2, "ON", True),
+    (3, "ON", True),
+])
+def test_is_on_from_api_status(mocker, status_id, status_text, expected):
+    light = _make_light(mocker, lightingStatusId=status_id, status=status_text)
+    assert light.is_on is expected

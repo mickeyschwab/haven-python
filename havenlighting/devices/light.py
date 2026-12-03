@@ -1,7 +1,7 @@
 from typing import Dict, Any
 import logging
 from ..models import LightData
-from ..config import LIGHT_STATE, LIGHT_PARAMS
+from ..config import LIGHT_STATE, LIGHT_ON_STATES, LIGHT_PARAMS
 from ..credentials import Credentials
 from ..exceptions import ApiError
 
@@ -33,7 +33,7 @@ class Light:
 
     @property
     def is_on(self) -> bool:
-        return self._data.status == LIGHT_STATE["ON"]
+        return self._data.status in LIGHT_ON_STATES
 
     def turn_on(self) -> None:
         """Turn the light on."""
